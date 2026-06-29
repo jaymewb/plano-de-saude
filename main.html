@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVI Segurança - Admissão de Plano de Saúde</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Segoe UI, Arial; }
+        body { background:#edf2f7; padding:20px; }
+        .container { max-width: 760px; margin: auto; background: white; border-radius: 18px; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,.15); }
+        .topo { background:linear-gradient(135deg,#1d4ed8,#0f172a); padding:25px; color:white; }
+        .progresso { margin-top:20px; height:8px; background:#355; border-radius:20px; overflow:hidden; }
+        .progresso span { display:block; height:100%; width:0%; background:#4ade80; transition:.5s; }
+        .aviso { margin:20px; background:#fff8db; border-left:6px solid orange; padding:15px; border-radius:8px; font-size:14px; }
+        .tabela-valores { margin: 20px; padding: 15px; background: #e2e8f0; border-radius: 8px; font-size: 14px; }
+        .formulario { padding: 25px; }
+        .campo { margin-bottom: 25px; }
+        label.titulo { font-weight: bold; display: block; margin-bottom: 8px; color: #334155; }
+        input[type=text] { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; }
+        .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .card { border: 2px dashed #7c8cff; padding: 15px; text-align: center; border-radius: 10px; cursor: pointer; display: block; background: #f8fafc; }
+        .card input { display: none; }
+        .card strong { display: block; font-size: 14px; color: #4f46e5; margin-top: 5px; }
+        .card small { font-size: 11px; color: #64748b; }
+        .botao { margin-top: 20px; background: #4f46e5; color: white; border: none; padding: 18px; width: 100%; font-size: 20px; border-radius: 10px; cursor: pointer; }
+        .preview { margin-top: 5px; font-size: 12px; color: #059669; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="topo">
+        <h1>AVI Segurança</h1>
+        <p>Cadastro de Admissão - Plano de Saúde</p>
+        <div class="progresso"><span id="barra"></span></div>
+    </div>
+
+    <div class="aviso">
+        <b>Download Obrigatório:</b><br>
+        <a href="TERMO DE ADESÃO - AVI.docx.pdf" download>Baixar Termo de Adesão</a><br>
+        <a href="Declaracao de Saude.pdf" download>Baixar Declaração de Saúde</a>
+    </div>
+
+    <div class="tabela-valores">
+        <b>Valores do Plano (Conforme Convenção):</b><br>
+        • Colaborador Titular: R$ 113,59<br>
+        • Valor por Dependente: R$ 45,00
+    </div>
+
+    <form class="formulario" action="https://formspree.io/f/3034348327853358742" method="POST" enctype="multipart/form-data">
+        <div class="campo"><label class="titulo">Nome Completo *</label><input type="text" name="nome" required oninput="atualizar()"></div>
+
+        <script>
+            function criarCampo(titulo, baseName) {
+                document.write(`
+                    <div class="campo">
+                        <label class="titulo">${titulo} *</label>
+                        <div class="upload-grid">
+                            <label class="card">📷 <strong>Tirar Foto</strong><small>usa a câmera</small>
+                                <input type="file" name="${baseName}_foto" accept="image/*" capture="environment" onchange="preview(this)">
+                            </label>
+                            <label class="card">📎 <strong>Anexar</strong><small>PDF, JPG ou PNG</small>
+                                <input type="file" name="${baseName}_arquivo" accept=".pdf,.jpg,.jpeg,.png" onchange="preview(this)">
+                            </label>
+                        </div>
+                        <div class="preview"></div>
+                    </div>
+                `);
+            }
+            criarCampo("Cartão do SUS", "sus");
+            criarCampo("RG e CPF", "rg_cpf");
+            criarCampo("Comprovante de Residência", "residencia");
+            criarCampo("Certidão de Casamento", "casamento");
+        </script>
+
+        <button class="botao" type="submit">🚀 Enviar Documentos</button>
+    </form>
+</div>
+
+<script>
+    function preview(input) {
+        let div = input.closest('.campo').querySelector('.preview');
+        div.innerHTML = "✔ Arquivo selecionado: " + input.files[0].name;
+        atualizar();
+    }
+    function atualizar() {
+        let inputs = document.querySelectorAll("input");
+        let preenchidos = 0;
+        inputs.forEach(i => {
+            if(i.type=="text" && i.value!="") preenchidos++;
+            else if(i.type=="file" && i.files.length>0) preenchidos++;
+        });
+        document.getElementById("barra").style.width = Math.min((preenchidos / 5) * 100, 100) + "%";
+    }
+</script>
+</body>
+</html>
